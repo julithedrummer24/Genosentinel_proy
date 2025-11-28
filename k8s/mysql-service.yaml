@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: genosentinel-mysql
+spec:
+  selector:
+    app: genosentinel-mysql
+  ports:
+    - port: 3306
+      targetPort: 3306

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clinica-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: clinica-service
+  template:
+    metadata:
+      labels:
+        app: clinica-service
+    spec:
+      containers:
+        - name: clinica
+          image: clinica_service_image
+          imagePullPolicy: Never
+          env:
+            - name: DB_HOST
+              value: genosentinel-mysql
+            - name: DB_NAME
+              value: genosentinel_db
+            - name: DB_USER
+              value: genosentinel_user
+            - name: DB_PASSWORD
+              value: genosentinel_pass
+          ports:
+            - containerPort: 3000

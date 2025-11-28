@@ -1,0 +1,76 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: genosentinel_mysql
+    env_file:
+      - ./bd/.env
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./bd/sql:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    networks:
+      - genosentinel_net
+
+  auth_service:
+    build:
+      context: ./auth
+      dockerfile: Dockerfile
+    container_name: auth_service
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./auth/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - genosentinel_net
+    command: >
+      sh -c "
+        /app/wait-for-db.sh &&
+        cd /app/backend &&
+        python manage.py migrate --no-input &&
+        gunicorn authservice.wsgi:application --bind 0.0.0.0:8000 --workers 3
+      "
+
+  clinica_service:
+    build:
+      context: ./clinica
+      dockerfile: Dockerfile
+    container_name: clinica_service
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./clinica/.env
+    depends_on:
+      - mysql
+    networks:
+      - genosentinel_net
+
+  genoma_service:
+    build:
+      context: ./genoma
+      dockerfile: Dockerfile
+    container_name: genoma_service
+    ports:
+      - "8002:8002"
+    env_file:
+      - ./genoma/.env
+    depends_on:
+      - mysql
+    networks:
+      - genosentinel_net
+
+volumes:
+  mysql_data:
+
+networks:
+  genosentinel_net:
+    driver: bridge

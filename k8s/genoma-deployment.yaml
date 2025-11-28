@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genoma-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: genoma-service
+  template:
+    metadata:
+      labels:
+        app: genoma-service
+    spec:
+      containers:
+        - name: genoma
+          image: genoma_service_image
+          imagePullPolicy: Never
+          env:
+            - name: DB_HOST
+              value: genosentinel-mysql
+            - name: DB_NAME
+              value: genosentinel_db
+            - name: DB_USER
+              value: genosentinel_user
+            - name: DB_PASSWORD
+              value: genosentinel_pass
+          ports:
+            - containerPort: 8002
